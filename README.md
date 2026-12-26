@@ -4,17 +4,21 @@ A minimal reproduction demonstrating that Mongoose 9.x works on Cloudflare Worke
 
 ## Key Configuration
 
-```jsonc
-// wrangler.jsonc
-{
-  "compatibility_date": "2025-09-15",
-  "compatibility_flags": ["nodejs_compat"]
-}
+```ts
+// cloudflare.config.ts
+export default defineConfig({
+  worker: {
+    compatibilityDate: '2025-09-15',
+    compatibilityFlags: ['nodejs_compat'],
+    // ...
+  },
+});
 ```
 
 - **Mongoose 9.x** – No patches required
 - **nodejs_compat** – Enables Node.js API compatibility in Workers
 - **Compatibility date** – Use `2025-09-15` or later
+- **Vite dev server** – `vite.config.mts` includes a small resolver so `tr46` (a MongoDB driver dependency) gets the `punycode` npm package for `require("punycode/")` during `cf dev`. Production builds don't need it.
 
 ## Quick Start
 
@@ -30,16 +34,16 @@ cp .dev.vars.example .dev.vars
 pnpm dev
 ```
 
-Open http://localhost:8787
+Open http://localhost:5173
 
 ## Deploy
 
 ```bash
 # Deploy to Cloudflare
-pnpm exec wrangler deploy
+pnpm run deploy
 
 # Add your MongoDB connection string as a secret
-pnpm exec wrangler secret put MONGODB_URI
+pnpm exec cf workers secrets update MONGODB_URI --worker mongodb-mongoose-workers
 ```
 
 ## What This Demonstrates
